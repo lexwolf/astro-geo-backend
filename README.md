@@ -283,6 +283,58 @@ sudo systemctl restart astrogeo-http.service
 
 ---
 
+## Deployment to Hetzner (`lupo-apps-01`)
+
+The Hetzner VM is reachable from `thera` via the SSH alias `lupo-apps-01`
+(`alessandro@2.28.54.187`). The physical `lupoegatta.site` host is a separate
+deployment. Both hosts use the same release layout and systemd service.
+
+From a clean checkout on `thera`, target the VM with the shared deployer. Set
+the staging path to a directory writable by the SSH user on the remote host.
+The deployer runs the local tests and invokes the remote installer with `sudo`.
+
+```bash
+ASTROGEO_REMOTE=lupo-apps-01 \
+  ASTROGEO_REMOTE_STAGE_DIR=/home/alessandro/astrogeo-deploy \
+  deploy/deploy_lupoegatta.sh
+```
+
+The October 2026 recovery rebuilt `/opt/astrogeo/venv` with Python 3.14 and
+installed `/opt/astrogeo/current` from its `pyproject.toml`. The deployer uses
+the VM's `python3` by default, which must have venv support. Installer and
+rollback behavior are described in the preceding section.
+
+On the VM, `astrogeo-http.service` listens on `127.0.0.1:8008`. nginx fronts
+the API under `/astrogeo/`. Daily readings need Ollama on `127.0.0.1:11434`
+with `llama3.2:3b` available. Check the services after deployment:
+
+```bash
+ssh lupo-apps-01
+systemctl is-active astrogeo-http nginx ollama
+curl -fsS http://127.0.0.1:8008/healthz
+ollama list
+```
+
+From `thera`, check the birth lookup and reading through nginx:
+
+```bash
+curl -fsSG 'http://2.28.54.187/astrogeo/v1/astrogeo' \
+  --data-urlencode 'city=Messina, Italy' \
+  --data-urlencode 'date=2000-06-23' \
+  --data-urlencode 'time=12:00' | jq .
+
+curl -fsS 'http://2.28.54.187/astrogeo/daily-reading' \
+  -H 'Content-Type: application/json' \
+  -d '{"sign":"aries","eu_date":"23-06-2026","time":"12:00"}' | jq .
+```
+
+The reading endpoint returned text from `llama3.2:3b` over public HTTP on
+9 October 2026. A separate public birth-lookup test and a browser-facing
+HTTPS URL for this VM remain to be verified. For an HTTPS frontend, use a
+verified HTTPS API URL or forward API calls through the frontend server.
+
+---
+
 ## Design notes
 
 - Geocoding uses **Nominatim** with caching and rate limiting.
