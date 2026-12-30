@@ -2,7 +2,9 @@ import io
 import json
 import subprocess
 from types import SimpleNamespace
-from urllib.parse import urlparse
+from urllib.parse import urlencode, urlparse
+
+import pytest
 
 import astrogeo_http
 
@@ -119,7 +121,7 @@ def test_validate_request_rejects_bad_time_without_backend_call():
 
 def test_validate_daily_reading_request_rejects_invalid_sign():
     status, payload, *_ = astrogeo_http.validate_daily_reading_request(
-        "ophiuchus", "Messina", "2026-06-17", "12:00"
+        "orion", "Messina", "2026-06-17", "12:00"
     )
 
     assert status == 400
@@ -298,15 +300,41 @@ def test_daily_reading_post_json_accepts_eu_date(monkeypatch):
     assert payload["daily_reading"]["text"] == "A playful line."
 
 
-def test_daily_reading_post_json_rejects_invalid_sign_without_backend(monkeypatch):
+def _request_reading(method, **params):
+    path = "/astrogeo/v1/daily-reading"
+    if method == "GET":
+        return _get(f"{path}?{urlencode(params)}")
+    return _post(path, params)
+
+
+@pytest.mark.parametrize("method", ["GET", "POST"])
+@pytest.mark.parametrize("sign", ["Ophiuchus", "ophiuchus"])
+def test_daily_reading_accepts_ophiuchus(monkeypatch, method, sign):
+    reading = {"kind": "daily_reading", "model": "test", "text": "A playful line."}
+
+    def fake_generate_daily_reading(payload, model, ollama_url):
+        assert payload["sign"] == "ophiuchus"
+        assert payload["local_date"] == "2026-06-17"
+        return reading
+
+    monkeypatch.setattr(astrogeo_http, "sun_constellation", lambda utc_iso: "Gemini")
+    monkeypatch.setattr(astrogeo_http, "generate_daily_reading", fake_generate_daily_reading)
+
+    status, _, payload = _request_reading(method, sign=sign, date="2026-06-17", time="12:00")
+
+    assert status == 200
+    assert payload["daily_reading"] == reading
+
+
+@pytest.mark.parametrize("method", ["GET", "POST"])
+def test_daily_reading_rejects_invalid_sign_without_backend(monkeypatch, method):
     def fail_run_backend(*args, **kwargs):
         raise AssertionError("run_backend should not be called")
 
     monkeypatch.setattr(astrogeo_http, "run_backend", fail_run_backend)
 
-    status, headers, payload = _post(
-        "/astrogeo/v1/daily-reading",
-        {"sign": "ophiuchus", "city": "Messina", "date": "2026-06-23", "time": "12:00"},
+    status, headers, payload = _request_reading(
+        method, sign="orion", city="Messina", date="2026-06-23", time="12:00",
     )
 
     assert status == 400

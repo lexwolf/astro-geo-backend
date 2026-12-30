@@ -42,6 +42,7 @@ ZODIAC_SIGNS = {
     "virgo",
     "libra",
     "scorpio",
+    "ophiuchus",
     "sagittarius",
     "capricorn",
     "aquarius",

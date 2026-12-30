@@ -98,7 +98,12 @@ deterministic astro-geo context, then uses that context only as poetic
 inspiration for generated text. It is not astronomy, not a scientific
 prediction, and not part of the deterministic `/v1/astrogeo` JSON contract.
 
+GET and POST accept the 12 conventional signs plus Ophiuchus, case-insensitively.
+Pass `astro.sun.constellation` from the birth lookup directly as `sign`.
+Use the date and time of the reading, not the birth date and time.
+
 ```bash
+curl "http://127.0.0.1:8008/astrogeo/v1/daily-reading?sign=Ophiuchus&date=2026-06-17&time=12:00"
 curl "http://127.0.0.1:8008/daily-reading?sign=aries&city=Messina&date=2026-06-17&time=12:00"
 curl "http://127.0.0.1:8008/daily-reading?sign=aries&date=2026-06-17&time=12:00"
 curl "http://127.0.0.1:8008/daily-reading?sign=aries&city=Messina&date=2026-06-17&time=12:00&language=it"
