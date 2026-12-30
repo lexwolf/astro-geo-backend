@@ -99,6 +99,8 @@ inspiration for generated text. It is not astronomy, not a scientific
 prediction, and not part of the deterministic `/v1/astrogeo` JSON contract.
 
 GET and POST accept the 12 conventional signs plus Ophiuchus, case-insensitively.
+The reading API also accepts `Ophiucus` from the birth lookup as an alias for
+`Ophiuchus` and passes `ophiuchus` to the generator.
 Pass `astro.sun.constellation` from the birth lookup directly as `sign`.
 Use the date and time of the reading, not the birth date and time.
 

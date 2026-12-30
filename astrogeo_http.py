@@ -138,6 +138,8 @@ def validate_time(time_s: str | None) -> str:
 
 def validate_sign(sign: str | None) -> str:
     value = sign.strip().lower() if isinstance(sign, str) else ""
+    if value == "ophiucus":
+        value = "ophiuchus"
     if value not in ZODIAC_SIGNS:
         signs = ", ".join(sorted(ZODIAC_SIGNS))
         raise ValueError(f"Invalid sign '{value}'. Expected one of: {signs}.")

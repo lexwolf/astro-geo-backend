@@ -308,7 +308,7 @@ def _request_reading(method, **params):
 
 
 @pytest.mark.parametrize("method", ["GET", "POST"])
-@pytest.mark.parametrize("sign", ["Ophiuchus", "ophiuchus"])
+@pytest.mark.parametrize("sign", ["Ophiuchus", "ophiuchus", "Ophiucus", "  OPHIUCUS  "])
 def test_daily_reading_accepts_ophiuchus(monkeypatch, method, sign):
     reading = {"kind": "daily_reading", "model": "test", "text": "A playful line."}
 
